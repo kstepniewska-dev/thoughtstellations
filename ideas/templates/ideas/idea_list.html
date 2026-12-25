@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <title>Thoughtstellations — pomysły</title>
+</head>
+<body>
+    <header>
+        <h1>Thoughtstellations</h1>
+        <p>Twoje pomysły, gwiazdy w jednej konstelacji.</p>
+    </header>
+    <main>
+        <h2>Pomysły</h2>
+        {% if ideas %}
+            <ul>
+                {% for idea in ideas %}
+                    <li>
+                        <a href="{% url 'idea_detail' idea.pk %}">{{ idea.title }}</a>
+                        — {{ idea.get_status_display }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Nie ma jeszcze żadnych pomysłów.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

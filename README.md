@@ -45,6 +45,7 @@ Initialize the database and start the development server:
 
 ```powershell
 python manage.py migrate
+python manage.py seed
 python manage.py runserver
 ```
 
@@ -62,6 +63,7 @@ Initialize the database and start the development server:
 
 ```bash
 python manage.py migrate
+python manage.py seed
 python manage.py runserver
 ```
 
@@ -72,6 +74,10 @@ another terminal with the virtual environment activated:
 ```sh
 python manage.py createsuperuser
 ```
+
+The home page lists ideas, and each idea has a detail page at
+`/ideas/<id>/`. The optional `python manage.py seed` command creates sample
+ideas, constellations, references, and connections for the local `demo` user.
 
 Stop the server with `Ctrl+C`. Run `deactivate` to leave the virtual environment.
 The included settings are intended for local development, not production.
