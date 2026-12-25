@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <title>{{ idea.title }} — Thoughtstellations</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'idea_list' %}">← Wszystkie pomysły</a>
+        <h1>{{ idea.title }}</h1>
+        <p>{{ idea.get_status_display }} · {{ idea.owner }}</p>
+    </header>
+    <main>
+        <p>{{ idea.description|default:"Brak opisu." }}</p>
+
+        <section>
+            <h2>Konstelacje</h2>
+            <ul>
+                {% for constellation in idea.constellations.all %}
+                    <li>{{ constellation.name }}</li>
+                {% empty %}
+                    <li>Brak przypisanych konstelacji.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section>
+            <h2>Źródła</h2>
+            <ul>
+                {% for reference in idea.references.all %}
+                    <li>
+                        {{ reference.title }} — {{ reference.get_reference_type_display }}
+                    </li>
+                {% empty %}
+                    <li>Brak przypisanych źródeł.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section>
+            <h2>Połączenia</h2>
+            <ul>
+                {% for connection in idea.outgoing_connections.all %}
+                    <li>
+                        {{ connection.get_gravity_display }}:
+                        {{ idea.title }}
+                        {% if connection.is_directed %}→{% else %}↔{% endif %}
+                        <a href="{% url 'idea_detail' connection.target.pk %}">
+                            {{ connection.target.title }}
+                        </a>
+                    </li>
+                {% endfor %}
+                {% for connection in idea.incoming_connections.all %}
+                    <li>
+                        {{ connection.get_gravity_display }}:
+                        <a href="{% url 'idea_detail' connection.source.pk %}">
+                            {{ connection.source.title }}
+                        </a>
+                        {% if connection.is_directed %}→{% else %}↔{% endif %}
+                        {{ idea.title }}
+                    </li>
+                {% empty %}
+                    {% if not idea.outgoing_connections.all %}
+                        <li>Brak połączeń.</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </section>
+    </main>
+</body>
+</html>
