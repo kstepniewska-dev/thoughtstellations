@@ -1,3 +1,9 @@
-from django.contrib import admin
+"""Admin configuration for Thoughtstellations ideas app.
 
-# Register your models here.
+Registers the core models with the Django admin interface.
+"""
+
+from django.contrib import admin
+from .models import Idea, Constellation, Reference, Connection
+
+admin.site.register([Idea, Constellation, Reference, Connection])
