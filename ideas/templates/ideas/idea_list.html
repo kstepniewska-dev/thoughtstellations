@@ -1,28 +1,22 @@
-<!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="utf-8">
-    <title>Thoughtstellations — pomysły</title>
-</head>
-<body>
-    <header>
-        <h1>Thoughtstellations</h1>
-        <p>Twoje pomysły, gwiazdy w jednej konstelacji.</p>
-    </header>
-    <main>
-        <h2>Pomysły</h2>
-        {% if ideas %}
-            <ul>
-                {% for idea in ideas %}
-                    <li>
-                        <a href="{% url 'idea_detail' idea.pk %}">{{ idea.title }}</a>
-                        — {{ idea.get_status_display }}
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Nie ma jeszcze żadnych pomysłów.</p>
-        {% endif %}
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}My stars — Thoughtstellations{% endblock %}
+
+{% block content %}
+    <h1 class="mb-6 font-serif text-4xl">My stars</h1>
+    {% if ideas %}
+        <ul class="grid gap-4 sm:grid-cols-2">
+            {% for idea in ideas %}
+                <li>
+                    <a href="{% url 'idea_detail' idea.pk %}" class="panel block h-full p-5 hover:brightness-125">
+                        <h2 class="mb-2 text-lg font-semibold">{{ idea.title }}</h2>
+                        <span class="status status-{{ idea.status }} text-sm">{{ idea.get_status_display }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="mb-6 text-indigo-200">Your sky is still empty.</p>
+        <a href="{% url 'idea_create' %}" class="btn-star">Create your first star</a>
+    {% endif %}
+{% endblock %}

@@ -12,7 +12,8 @@ next project take shape among the stars.
 
 - **Python** and **Django** for the application
 - **SQLite** for the database
-- **Tailwind CSS** for styling (planned)
+- **Tailwind CSS** for styling (loaded from a CDN, so the browser needs internet
+  access; suitable for development only)
 - **Cytoscape.js** for visualizing idea constellations as graphs (planned)
 
 ## Requirements
@@ -75,9 +76,17 @@ another terminal with the virtual environment activated:
 python manage.py createsuperuser
 ```
 
-The home page lists ideas, and each idea has a detail page at
-`/ideas/<id>/`. The optional `python manage.py seed` command creates sample
-ideas, constellations, references, and connections for the local `demo` user.
+| Page | Address |
+|---|---|
+| Home, with a night sky | `/` |
+| List of ideas ("My stars") | `/ideas/` |
+| New idea form | `/ideas/new/` |
+| Idea details | `/ideas/<id>/` |
+
+Until login is implemented, ideas created in the form belong to the local `demo`
+user and every idea is visible to every visitor, including ones marked private.
+The optional `python manage.py seed` command creates sample ideas,
+constellations, references, and connections for the `demo` user.
 
 Stop the server with `Ctrl+C`. Run `deactivate` to leave the virtual environment.
 The included settings are intended for local development, not production.

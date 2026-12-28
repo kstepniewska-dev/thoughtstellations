@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Thoughtstellations{% endblock %}</title>
+    <!-- Tailwind Play CDN: development only. -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="{% static 'ideas/sky.css' %}">
+</head>
+<body class="min-h-screen antialiased">
+    <div class="sky" aria-hidden="true">
+        <div class="glow glow-violet"></div>
+        <div class="glow glow-pink"></div>
+        <div class="glow glow-blue"></div>
+        <div class="glow glow-yellow"></div>
+        <div class="stars stars-small"></div>
+        <div class="stars stars-bright"></div>
+    </div>
+
+    <nav class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <a href="{% url 'home' %}" class="text-lg font-semibold tracking-wide">✦ Thoughtstellations</a>
+        <div class="flex gap-6 text-indigo-200">
+            <a href="{% url 'idea_list' %}" class="hover:text-white">My stars</a>
+            <a href="{% url 'idea_create' %}" class="hover:text-white">New star</a>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-4xl px-6 pb-16">
+        {% if messages %}
+            <ul class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <li class="panel px-4 py-3 text-amber-100" role="status">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
