@@ -102,3 +102,47 @@ class IdeaViewTests(TestCase):
         response = self.client.get(reverse("idea_detail", args=[0]))
 
         self.assertEqual(response.status_code, 404)
+
+
+class IdeaCreateTests(TestCase):
+    def test_home_button_changes_after_the_first_star(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Create your first star")
+
+        owner = get_user_model().objects.create_user(username="viewer")
+        Idea.objects.create(owner=owner, title="First")
+
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Create a new star")
+        self.assertNotContains(response, "Create your first star")
+
+    def test_valid_post_creates_an_idea_owned_by_demo(self):
+        response = self.client.post(
+            reverse("idea_create"),
+            {
+                "title": "New thought",
+                "status": Idea.Status.STAR,
+                "visibility": Idea.Visibility.PRIVATE,
+            },
+            follow=True,
+        )
+
+        idea = Idea.objects.get()
+        self.assertRedirects(response, reverse("idea_detail", args=[idea.pk]))
+        self.assertEqual(idea.owner.username, "demo")
+        self.assertFalse(idea.owner.has_usable_password())
+        self.assertEqual(idea.visibility, Idea.Visibility.PRIVATE)
+        self.assertContains(response, "is now shining in your sky")
+
+    def test_post_without_title_shows_error_and_saves_nothing(self):
+        response = self.client.post(
+            reverse("idea_create"),
+            {
+                "title": "",
+                "status": Idea.Status.NEBULA,
+                "visibility": Idea.Visibility.PUBLIC,
+            },
+        )
+
+        self.assertContains(response, "This field is required.")
+        self.assertFalse(Idea.objects.exists())

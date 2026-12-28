@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="flex min-h-[70vh] flex-col items-center justify-center text-center">
+        <h1 class="font-serif text-5xl leading-tight sm:text-7xl">Every idea is a star</h1>
+        {% if has_stars %}
+            <a href="{% url 'idea_create' %}" class="btn-star mt-10">Create a new star</a>
+            <a href="{% url 'idea_list' %}" class="mt-5 text-indigo-200 underline hover:text-white">My stars</a>
+        {% else %}
+            <a href="{% url 'idea_create' %}" class="btn-star mt-10">Create your first star</a>
+        {% endif %}
+    </section>
+{% endblock %}

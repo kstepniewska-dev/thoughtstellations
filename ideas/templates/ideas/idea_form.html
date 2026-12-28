@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}New star — Thoughtstellations{% endblock %}
+
+{% block content %}
+    <h1 class="mb-6 font-serif text-4xl">New star</h1>
+    <form method="post" class="sky-form panel space-y-5 p-6" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="mb-1 block text-indigo-200">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn-star">Create star</button>
+    </form>
+{% endblock %}

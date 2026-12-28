@@ -1,51 +1,51 @@
-<!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="utf-8">
-    <title>{{ idea.title }} — Thoughtstellations</title>
-</head>
-<body>
-    <header>
-        <a href="{% url 'idea_list' %}">← Wszystkie pomysły</a>
-        <h1>{{ idea.title }}</h1>
-        <p>{{ idea.get_status_display }} · {{ idea.owner }}</p>
-    </header>
-    <main>
-        <p>{{ idea.description|default:"Brak opisu." }}</p>
+{% extends "base.html" %}
 
-        <section>
-            <h2>Konstelacje</h2>
+{% block title %}{{ idea.title }} — Thoughtstellations{% endblock %}
+
+{% block content %}
+    <a href="{% url 'idea_list' %}" class="text-indigo-200 hover:text-white">← My stars</a>
+    <h1 class="mt-4 font-serif text-4xl">{{ idea.title }}</h1>
+    <p class="mt-2 mb-6 text-indigo-200">
+        <span class="status status-{{ idea.status }}">{{ idea.get_status_display }}</span>
+        · {{ idea.owner }}
+    </p>
+
+    <div class="space-y-4">
+        <p class="panel p-5 whitespace-pre-line">{{ idea.description|default:"No description yet." }}</p>
+
+        <section class="panel p-5">
+            <h2 class="mb-2 font-serif text-2xl">Constellations</h2>
             <ul>
                 {% for constellation in idea.constellations.all %}
                     <li>{{ constellation.name }}</li>
                 {% empty %}
-                    <li>Brak przypisanych konstelacji.</li>
+                    <li>No constellations yet.</li>
                 {% endfor %}
             </ul>
         </section>
 
-        <section>
-            <h2>Źródła</h2>
+        <section class="panel p-5">
+            <h2 class="mb-2 font-serif text-2xl">References</h2>
             <ul>
                 {% for reference in idea.references.all %}
                     <li>
                         {{ reference.title }} — {{ reference.get_reference_type_display }}
                     </li>
                 {% empty %}
-                    <li>Brak przypisanych źródeł.</li>
+                    <li>No references yet.</li>
                 {% endfor %}
             </ul>
         </section>
 
-        <section>
-            <h2>Połączenia</h2>
+        <section class="panel p-5">
+            <h2 class="mb-2 font-serif text-2xl">Connections</h2>
             <ul>
                 {% for connection in idea.outgoing_connections.all %}
                     <li>
                         {{ connection.get_gravity_display }}:
                         {{ idea.title }}
                         {% if connection.is_directed %}→{% else %}↔{% endif %}
-                        <a href="{% url 'idea_detail' connection.target.pk %}">
+                        <a href="{% url 'idea_detail' connection.target.pk %}" class="text-pink-300 underline">
                             {{ connection.target.title }}
                         </a>
                     </li>
@@ -53,7 +53,7 @@
                 {% for connection in idea.incoming_connections.all %}
                     <li>
                         {{ connection.get_gravity_display }}:
-                        <a href="{% url 'idea_detail' connection.source.pk %}">
+                        <a href="{% url 'idea_detail' connection.source.pk %}" class="text-pink-300 underline">
                             {{ connection.source.title }}
                         </a>
                         {% if connection.is_directed %}→{% else %}↔{% endif %}
@@ -61,11 +61,10 @@
                     </li>
                 {% empty %}
                     {% if not idea.outgoing_connections.all %}
-                        <li>Brak połączeń.</li>
+                        <li>No connections yet.</li>
                     {% endif %}
                 {% endfor %}
             </ul>
         </section>
-    </main>
-</body>
-</html>
+    </div>
+{% endblock %}
