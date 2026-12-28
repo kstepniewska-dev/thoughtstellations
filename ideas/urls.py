@@ -18,4 +18,14 @@ urlpatterns = [
         views.idea_constellation_remove,
         name="idea_constellation_remove",
     ),
+    path(
+        "ideas/<int:pk>/references/add/",
+        views.idea_reference_add,
+        name="idea_reference_add",
+    ),
+    path(
+        "ideas/<int:pk>/references/<int:reference_pk>/remove/",
+        views.idea_reference_remove,
+        name="idea_reference_remove",
+    ),
 ]
