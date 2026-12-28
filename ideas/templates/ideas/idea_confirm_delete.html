@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Delete star — Thoughtstellations{% endblock %}
+
+{% block content %}
+    <h1 class="mb-6 font-serif text-4xl">Delete star?</h1>
+    <div class="panel space-y-5 p-6">
+        <p>“{{ idea.title }}” and its connections will disappear from your sky.
+            Its constellations and references are kept.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-star">Delete star</button>
+            <a href="{% url 'idea_detail' idea.pk %}" class="ml-4 text-indigo-200 underline hover:text-white">Cancel</a>
+        </form>
+    </div>
+{% endblock %}

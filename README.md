@@ -83,12 +83,17 @@ python manage.py createsuperuser
 | New idea form | `/ideas/new/` |
 | Idea details | `/ideas/<id>/` |
 | Edit an idea | `/ideas/<id>/edit/` |
+| Delete an idea (asks for confirmation) | `/ideas/<id>/delete/` |
 
 On an idea's details page you can add it to an existing constellation, create a
 new one by name, or remove the idea from a constellation (the constellation
 itself is kept). References work the same way: pick an existing one or add a new
 one with a title, type and optional URL, and remove it from the idea without
 deleting it.
+
+Deleting an idea only hides it: it stays in the database, and its connections are
+hidden with it. To restore it, open the idea in the Django admin, clear the
+"Deleted at" field and save.
 
 Until login is implemented, ideas created in the form belong to the local `demo`
 user and every idea is visible to every visitor, including ones marked private.

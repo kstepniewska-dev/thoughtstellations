@@ -9,6 +9,7 @@
         <span class="status status-{{ idea.status }}">{{ idea.get_status_display }}</span>
         · {{ idea.owner }}
         · <a href="{% url 'idea_edit' idea.pk %}" class="text-pink-300 underline">Edit</a>
+        · <a href="{% url 'idea_delete' idea.pk %}" class="text-pink-300 underline">Delete</a>
     </p>
 
     <div class="space-y-4">
