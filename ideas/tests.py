@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Connection, Constellation, Idea, Reference
 
@@ -324,6 +325,50 @@ class IdeaReferenceTests(TestCase):
         self.assertTrue(
             Reference.objects.filter(pk=self.reference.pk).exists()
         )
+
+
+class IdeaDeleteTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(username="author")
+        self.idea = Idea.objects.create(owner=self.owner, title="Doomed")
+        self.url = reverse("idea_delete", args=[self.idea.pk])
+
+    def test_get_only_asks_for_confirmation(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Delete star?")
+        self.idea.refresh_from_db()
+        self.assertIsNone(self.idea.deleted_at)
+
+    def test_post_hides_the_idea_but_keeps_it_in_the_database(self):
+        response = self.client.post(self.url, follow=True)
+
+        self.assertRedirects(response, reverse("idea_list"))
+        self.assertContains(response, "has been removed from your sky")
+        self.idea.refresh_from_db()
+        self.assertIsNotNone(self.idea.deleted_at)
+        self.assertNotContains(self.client.get(reverse("idea_list")), "Doomed")
+        self.assertContains(
+            self.client.get(reverse("home")), "Create your first star"
+        )
+        for name in ("idea_detail", "idea_edit", "idea_delete"):
+            with self.subTest(name):
+                url = reverse(name, args=[self.idea.pk])
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_connections_with_a_deleted_idea_are_hidden(self):
+        other = Idea.objects.create(owner=self.owner, title="Survivor")
+        for source, target in ((self.idea, other), (other, self.idea)):
+            Connection.objects.create(
+                source=source, target=target, created_by=self.owner
+            )
+        self.idea.deleted_at = timezone.now()
+        self.idea.save()
+
+        response = self.client.get(reverse("idea_detail", args=[other.pk]))
+
+        self.assertNotContains(response, "Doomed")
+        self.assertContains(response, "No connections yet.")
 
 
 class IdeaCreateTests(TestCase):

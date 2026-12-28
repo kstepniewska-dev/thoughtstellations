@@ -12,8 +12,15 @@ class ConnectionInline(admin.TabularInline):
 
 @admin.register(Idea)
 class IdeaAdmin(admin.ModelAdmin):
-    list_display = ("title", "owner", "status", "visibility", "created_at")
-    list_filter = ("status", "visibility", "owner")
+    list_display = (
+        "title", "owner", "status", "visibility", "created_at", "deleted_at"
+    )
+    list_filter = (
+        "status",
+        "visibility",
+        "owner",
+        ("deleted_at", admin.EmptyFieldListFilter),
+    )
     search_fields = ("title", "description", "owner__username")
     inlines = (ConnectionInline,)
 

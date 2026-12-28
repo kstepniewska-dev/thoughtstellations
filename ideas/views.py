@@ -1,10 +1,17 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import IdeaConstellationForm, IdeaForm, IdeaReferenceForm
-from .models import Idea
+from .models import Connection, Idea
+
+
+def visible_ideas():
+    """Return ideas that have not been deleted."""
+    return Idea.objects.filter(deleted_at__isnull=True)
 
 
 def get_demo_owner():
@@ -18,7 +25,7 @@ def get_demo_owner():
 
 def home(request):
     return render(
-        request, "ideas/home.html", {"has_stars": Idea.objects.exists()}
+        request, "ideas/home.html", {"has_stars": visible_ideas().exists()}
     )
 
 
@@ -34,7 +41,7 @@ def idea_create(request):
 
 
 def idea_edit(request, pk):
-    idea = get_object_or_404(Idea, pk=pk)
+    idea = get_object_or_404(visible_ideas(), pk=pk)
     form = IdeaForm(
         request.POST if request.method == "POST" else None, instance=idea
     )
@@ -47,18 +54,38 @@ def idea_edit(request, pk):
     )
 
 
+def idea_delete(request, pk):
+    """Ask for confirmation, then hide the idea but keep it in the database."""
+    idea = get_object_or_404(visible_ideas(), pk=pk)
+    if request.method == "POST":
+        idea.deleted_at = timezone.now()
+        idea.save(update_fields=["deleted_at", "updated_at"])
+        messages.success(
+            request, f"“{idea.title}” has been removed from your sky."
+        )
+        return redirect("idea_list")
+    return render(request, "ideas/idea_confirm_delete.html", {"idea": idea})
+
+
 def idea_list(request):
-    ideas = Idea.objects.select_related("owner").order_by("-created_at")
+    ideas = visible_ideas().select_related("owner").order_by("-created_at")
     return render(request, "ideas/idea_list.html", {"ideas": ideas})
 
 
 def get_idea_with_relations(pk):
+    # Connections leading to deleted ideas are hidden too.
+    outgoing = Connection.objects.filter(
+        target__deleted_at__isnull=True
+    ).select_related("target")
+    incoming = Connection.objects.filter(
+        source__deleted_at__isnull=True
+    ).select_related("source")
     return get_object_or_404(
-        Idea.objects.select_related("owner").prefetch_related(
+        visible_ideas().select_related("owner").prefetch_related(
             "constellations",
             "references",
-            "outgoing_connections__target",
-            "incoming_connections__source",
+            Prefetch("outgoing_connections", queryset=outgoing),
+            Prefetch("incoming_connections", queryset=incoming),
         ),
         pk=pk,
     )
@@ -99,7 +126,7 @@ def idea_constellation_add(request, pk):
 
 @require_POST
 def idea_constellation_remove(request, pk, constellation_pk):
-    idea = get_object_or_404(Idea, pk=pk)
+    idea = get_object_or_404(visible_ideas(), pk=pk)
     constellation = get_object_or_404(idea.constellations, pk=constellation_pk)
     idea.constellations.remove(constellation)
     messages.success(
@@ -121,7 +148,7 @@ def idea_reference_add(request, pk):
 
 @require_POST
 def idea_reference_remove(request, pk, reference_pk):
-    idea = get_object_or_404(Idea, pk=pk)
+    idea = get_object_or_404(visible_ideas(), pk=pk)
     reference = get_object_or_404(idea.references, pk=reference_pk)
     idea.references.remove(reference)
     messages.success(request, f"Removed the reference “{reference.title}”.")
