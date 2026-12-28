@@ -91,6 +91,9 @@ itself is kept). References work the same way: pick an existing one or add a new
 one with a title, type and optional URL, and remove it from the idea without
 deleting it.
 
+On "My stars" you can search titles and descriptions, and filter the list by
+status and constellation.
+
 Deleting an idea only hides it: it stays in the database, and its connections are
 hidden with it. To restore it, open the idea in the Django admin, clear the
 "Deleted at" field and save.

@@ -371,6 +371,48 @@ class IdeaDeleteTests(TestCase):
         self.assertContains(response, "No connections yet.")
 
 
+class IdeaSearchTests(TestCase):
+    def setUp(self):
+        owner = get_user_model().objects.create_user(username="author")
+        self.constellation = Constellation.objects.create(
+            owner=owner, name="Night"
+        )
+        self.dream = Idea.objects.create(
+            owner=owner, title="Śnienie", status=Idea.Status.STAR
+        )
+        self.dream.constellations.add(self.constellation)
+        self.garden = Idea.objects.create(
+            owner=owner, title="Garden", description="A ŻABA lives here"
+        )
+        Idea.objects.create(
+            owner=owner, title="Śnienie (deleted)", deleted_at=timezone.now()
+        )
+
+    def test_search_and_filters(self):
+        cases = {
+            "title, any letter case": ({"q": "śNIEN"}, [self.dream]),
+            "description": ({"q": "żaba"}, [self.garden]),
+            "status": ({"status": Idea.Status.STAR}, [self.dream]),
+            "constellation": (
+                {"constellation": self.constellation.pk},
+                [self.dream],
+            ),
+            "combined": ({"q": "garden", "status": Idea.Status.STAR}, []),
+        }
+
+        for label, (params, expected) in cases.items():
+            with self.subTest(label):
+                response = self.client.get(reverse("idea_list"), params)
+
+                self.assertEqual(list(response.context["ideas"]), expected)
+
+    def test_no_matches_message_differs_from_an_empty_sky(self):
+        response = self.client.get(reverse("idea_list"), {"q": "nothing"})
+
+        self.assertContains(response, "No stars match your search.")
+        self.assertNotContains(response, "Your sky is still empty.")
+
+
 class IdeaCreateTests(TestCase):
     def test_home_button_changes_after_the_first_star(self):
         response = self.client.get(reverse("home"))

@@ -5,7 +5,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import IdeaConstellationForm, IdeaForm, IdeaReferenceForm
+from .forms import (
+    IdeaConstellationForm,
+    IdeaForm,
+    IdeaReferenceForm,
+    IdeaSearchForm,
+)
 from .models import Connection, Idea
 
 
@@ -69,7 +74,32 @@ def idea_delete(request, pk):
 
 def idea_list(request):
     ideas = visible_ideas().select_related("owner").order_by("-created_at")
-    return render(request, "ideas/idea_list.html", {"ideas": ideas})
+    form = IdeaSearchForm(request.GET)
+    if form.is_valid():
+        status = form.cleaned_data["status"]
+        constellation = form.cleaned_data["constellation"]
+        query = form.cleaned_data["q"].casefold()
+        if status:
+            ideas = ideas.filter(status=status)
+        if constellation:
+            ideas = ideas.filter(constellations=constellation)
+        if query:
+            # Compared in Python: SQLite ignores letter case only for ASCII.
+            ideas = [
+                idea
+                for idea in ideas
+                if query in idea.title.casefold()
+                or query in idea.description.casefold()
+            ]
+    return render(
+        request,
+        "ideas/idea_list.html",
+        {
+            "ideas": ideas,
+            "search_form": form,
+            "is_filtered": any(request.GET.get(name) for name in form.fields),
+        },
+    )
 
 
 def get_idea_with_relations(pk):
