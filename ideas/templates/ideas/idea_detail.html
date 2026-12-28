@@ -37,17 +37,34 @@
             </form>
         </section>
 
-        <section class="panel p-5">
+        <section id="references" class="panel p-5">
             <h2 class="mb-2 font-serif text-2xl">References</h2>
-            <ul>
+            <ul class="space-y-1">
                 {% for reference in idea.references.all %}
-                    <li>
-                        {{ reference.title }} — {{ reference.get_reference_type_display }}
+                    <li class="flex items-center justify-between gap-4">
+                        <span>
+                            {% if reference.url %}
+                                <a href="{{ reference.url }}" class="text-pink-300 underline">{{ reference.title }}</a>
+                            {% else %}
+                                {{ reference.title }}
+                            {% endif %}
+                            — {{ reference.get_reference_type_display }}
+                        </span>
+                        <form method="post" action="{% url 'idea_reference_remove' idea.pk reference.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="cursor-pointer text-sm text-indigo-200 underline hover:text-white"
+                                    aria-label="Remove reference {{ reference.title }}">Remove</button>
+                        </form>
                     </li>
                 {% empty %}
                     <li>No references yet.</li>
                 {% endfor %}
             </ul>
+            <form method="post" action="{% url 'idea_reference_add' idea.pk %}#references" class="sky-form mt-5 space-y-3" novalidate>
+                {% csrf_token %}
+                {% include "ideas/form_fields.html" with form=reference_form %}
+                <button type="submit" class="btn-star">Add reference</button>
+            </form>
         </section>
 
         <section class="panel p-5">

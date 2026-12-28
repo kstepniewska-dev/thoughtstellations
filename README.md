@@ -86,7 +86,9 @@ python manage.py createsuperuser
 
 On an idea's details page you can add it to an existing constellation, create a
 new one by name, or remove the idea from a constellation (the constellation
-itself is kept).
+itself is kept). References work the same way: pick an existing one or add a new
+one with a title, type and optional URL, and remove it from the idea without
+deleting it.
 
 Until login is implemented, ideas created in the form belong to the local `demo`
 user and every idea is visible to every visitor, including ones marked private.

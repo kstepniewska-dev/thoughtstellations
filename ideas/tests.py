@@ -232,6 +232,100 @@ class IdeaConstellationTests(TestCase):
         )
 
 
+class IdeaReferenceTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.owner = user_model.objects.create_user(username="author")
+        self.idea = Idea.objects.create(owner=self.owner, title="Idea")
+        self.reference = Reference.objects.create(
+            owner=self.owner, title="Śnienie"
+        )
+        self.detail_url = reverse("idea_detail", args=[self.idea.pk])
+        self.add_url = reverse("idea_reference_add", args=[self.idea.pk])
+
+    def add(self, existing="", new_title="", new_url=""):
+        return self.client.post(
+            self.add_url,
+            {
+                "reference-existing": existing,
+                "reference-new_title": new_title,
+                "reference-new_type": Reference.ReferenceType.BOOK,
+                "reference-new_url": new_url,
+            },
+        )
+
+    def test_adds_an_existing_reference(self):
+        response = self.add(existing=self.reference.pk)
+
+        self.assertRedirects(response, self.detail_url)
+        self.assertQuerySetEqual(
+            self.idea.references.all(), [self.reference]
+        )
+
+    def test_creates_a_new_reference_for_the_idea_owner(self):
+        response = self.add(
+            new_title="Fresh", new_url="https://example.com/book"
+        )
+
+        self.assertRedirects(response, self.detail_url)
+        reference = self.idea.references.get()
+        self.assertEqual(reference.title, "Fresh")
+        self.assertEqual(reference.owner, self.owner)
+        self.assertEqual(reference.reference_type, Reference.ReferenceType.BOOK)
+        self.assertEqual(reference.url, "https://example.com/book")
+
+    def test_rejects_invalid_input_without_saving(self):
+        other = get_user_model().objects.create_user(username="other")
+        foreign = Reference.objects.create(owner=other, title="Foreign")
+        cases = {
+            "nothing chosen": ({}, "exactly one of the two"),
+            "both filled in": (
+                {"existing": self.reference.pk, "new_title": "Fresh"},
+                "exactly one of the two",
+            ),
+            "URL without title": (
+                {"new_url": "https://example.com"},
+                "A new reference needs a title.",
+            ),
+            "broken URL": (
+                {"new_title": "Fresh", "new_url": "not a url"},
+                "Enter a valid URL.",
+            ),
+            "title already used": (
+                {"new_title": "śnienie"},
+                "You already have a reference with this title.",
+            ),
+            "someone else's": (
+                {"existing": foreign.pk},
+                "Select a valid choice.",
+            ),
+        }
+
+        for label, (data, error) in cases.items():
+            with self.subTest(label):
+                response = self.add(**data)
+
+                self.assertContains(response, error)
+                self.assertFalse(self.idea.references.exists())
+                self.assertEqual(Reference.objects.count(), 2)
+
+    def test_remove_detaches_only_on_post_and_keeps_the_reference(self):
+        self.idea.references.add(self.reference)
+        url = reverse(
+            "idea_reference_remove",
+            args=[self.idea.pk, self.reference.pk],
+        )
+
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertTrue(self.idea.references.exists())
+
+        self.assertRedirects(self.client.post(url), self.detail_url)
+        self.assertFalse(self.idea.references.exists())
+        self.assertTrue(
+            Reference.objects.filter(pk=self.reference.pk).exists()
+        )
+
+
 class IdeaCreateTests(TestCase):
     def test_home_button_changes_after_the_first_star(self):
         response = self.client.get(reverse("home"))

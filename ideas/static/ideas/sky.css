@@ -122,6 +122,7 @@ body {
 /* Forms */
 
 .sky-form input[type="text"],
+.sky-form input[type="url"],
 .sky-form textarea,
 .sky-form select {
     width: 100%;

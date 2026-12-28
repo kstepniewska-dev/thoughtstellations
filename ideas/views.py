@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import IdeaConstellationForm, IdeaForm
+from .forms import IdeaConstellationForm, IdeaForm, IdeaReferenceForm
 from .models import Idea
 
 
@@ -64,7 +64,9 @@ def get_idea_with_relations(pk):
     )
 
 
-def render_idea_detail(request, idea, constellation_form=None):
+def render_idea_detail(
+    request, idea, constellation_form=None, reference_form=None
+):
     """Show an idea, keeping a submitted form so its errors are visible."""
     return render(
         request,
@@ -73,6 +75,7 @@ def render_idea_detail(request, idea, constellation_form=None):
             "idea": idea,
             "constellation_form": constellation_form
             or IdeaConstellationForm(idea=idea),
+            "reference_form": reference_form or IdeaReferenceForm(idea=idea),
         },
     )
 
@@ -102,4 +105,24 @@ def idea_constellation_remove(request, pk, constellation_pk):
     messages.success(
         request, f"Removed from the “{constellation.name}” constellation."
     )
+    return redirect("idea_detail", pk=idea.pk)
+
+
+@require_POST
+def idea_reference_add(request, pk):
+    idea = get_idea_with_relations(pk)
+    form = IdeaReferenceForm(request.POST, idea=idea)
+    if form.is_valid():
+        reference = form.save()
+        messages.success(request, f"Added the reference “{reference.title}”.")
+        return redirect("idea_detail", pk=idea.pk)
+    return render_idea_detail(request, idea, reference_form=form)
+
+
+@require_POST
+def idea_reference_remove(request, pk, reference_pk):
+    idea = get_object_or_404(Idea, pk=pk)
+    reference = get_object_or_404(idea.references, pk=reference_pk)
+    idea.references.remove(reference)
+    messages.success(request, f"Removed the reference “{reference.title}”.")
     return redirect("idea_detail", pk=idea.pk)
