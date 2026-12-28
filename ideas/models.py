@@ -67,16 +67,25 @@ class Idea(BaseModel):
     """Represent a thought as a star in the user's universe."""
 
     class Status(models.TextChoices):
-        NEBULA = "nebula", "Nebula"
-        PROTOSTAR = "protostar", "Protostar"
-        STAR = "star", "Star"
-        RED_GIANT = "red_giant", "Red Giant"
-        WHITE_DWARF = "white_dwarf", "White Dwarf"
+        NEBULA = "nebula", "Nebula (emerging)"
+        PROTOSTAR = "protostar", "Protostar (forming)"
+        STAR = "star", "Star (active)"
+        RED_GIANT = "red_giant", "Red Giant (expanding)"
+        WHITE_DWARF = "white_dwarf", "White Dwarf (dormant)"
+
+    class Visibility(models.TextChoices):
+        PUBLIC = "public", "Public"
+        PRIVATE = "private", "Private"
 
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.NEBULA,
+    )
+    visibility = models.CharField(
+        max_length=10,
+        choices=Visibility.choices,
+        default=Visibility.PUBLIC,
     )
 
     owner = models.ForeignKey(
@@ -96,6 +105,14 @@ class Idea(BaseModel):
         related_name="ideas",
         blank=True,
     )
+
+    @property
+    def is_public(self):
+        return self.visibility == self.Visibility.PUBLIC
+
+    @property
+    def is_private(self):
+        return self.visibility == self.Visibility.PRIVATE
 
     def __str__(self):
         return self.title
@@ -145,14 +162,6 @@ class Connection(BaseModel):
         if self.source_id == self.target_id:
             raise ValidationError(
                 {"target": "An idea cannot connect to itself."}
-            )
-        if self.source.owner_id != self.target.owner_id:
-            raise ValidationError(
-                {"target": "Both ideas must belong to the same user."}
-            )
-        if self.created_by_id != self.source.owner_id:
-            raise ValidationError(
-                {"created_by": "The creator must own the ideas."}
             )
 
     def __str__(self):
