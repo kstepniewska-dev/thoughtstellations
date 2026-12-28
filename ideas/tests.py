@@ -31,7 +31,7 @@ class ConnectionTests(TestCase):
         with self.assertRaises(ValidationError):
             connection.full_clean()
 
-    def test_ideas_in_a_connection_must_have_the_same_owner(self):
+    def test_ideas_in_a_connection_can_have_different_owners(self):
         other_idea = Idea.objects.create(owner=self.other_user, title="Other")
         connection = Connection(
             source=self.first_idea,
@@ -39,18 +39,16 @@ class ConnectionTests(TestCase):
             created_by=self.owner,
         )
 
-        with self.assertRaises(ValidationError):
-            connection.full_clean()
+        connection.full_clean()
 
-    def test_connection_creator_must_own_the_ideas(self):
+    def test_connection_creator_can_be_different_from_the_idea_owner(self):
         connection = Connection(
             source=self.first_idea,
             target=self.second_idea,
             created_by=self.other_user,
         )
 
-        with self.assertRaises(ValidationError):
-            connection.full_clean()
+        connection.full_clean()
 
 
 class IdeaViewTests(TestCase):

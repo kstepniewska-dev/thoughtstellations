@@ -21,3 +21,6 @@ dist/
 # IDEs
 .vscode/
 .github/
+
+# Private files
+ROADMAP.md
