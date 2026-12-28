@@ -1,0 +1,8 @@
+{{ form.non_field_errors }}
+{% for field in form %}
+    <div>
+        <label for="{{ field.id_for_label }}" class="mb-1 block text-indigo-200">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+    </div>
+{% endfor %}
