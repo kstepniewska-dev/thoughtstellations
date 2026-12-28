@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}New star — Thoughtstellations{% endblock %}
+{% block title %}{% if idea %}Edit star{% else %}New star{% endif %} — Thoughtstellations{% endblock %}
 
 {% block content %}
-    <h1 class="mb-6 font-serif text-4xl">New star</h1>
+    <h1 class="mb-6 font-serif text-4xl">{% if idea %}Edit star{% else %}New star{% endif %}</h1>
     <form method="post" class="sky-form panel space-y-5 p-6" novalidate>
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -14,6 +14,9 @@
                 {{ field.errors }}
             </div>
         {% endfor %}
-        <button type="submit" class="btn-star">Create star</button>
+        <button type="submit" class="btn-star">{% if idea %}Save changes{% else %}Create star{% endif %}</button>
+        {% if idea %}
+            <a href="{% url 'idea_detail' idea.pk %}" class="ml-4 text-indigo-200 underline hover:text-white">Cancel</a>
+        {% endif %}
     </form>
 {% endblock %}

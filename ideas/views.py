@@ -32,6 +32,20 @@ def idea_create(request):
     return render(request, "ideas/idea_form.html", {"form": form})
 
 
+def idea_edit(request, pk):
+    idea = get_object_or_404(Idea, pk=pk)
+    form = IdeaForm(
+        request.POST if request.method == "POST" else None, instance=idea
+    )
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"“{idea.title}” has been updated.")
+        return redirect("idea_detail", pk=idea.pk)
+    return render(
+        request, "ideas/idea_form.html", {"form": form, "idea": idea}
+    )
+
+
 def idea_list(request):
     ideas = Idea.objects.select_related("owner").order_by("-created_at")
     return render(request, "ideas/idea_list.html", {"ideas": ideas})

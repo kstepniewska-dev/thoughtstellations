@@ -104,6 +104,54 @@ class IdeaViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+class IdeaEditTests(TestCase):
+    def setUp(self):
+        self.owner = get_user_model().objects.create_user(username="author")
+        self.idea = Idea.objects.create(owner=self.owner, title="Old title")
+        self.url = reverse("idea_edit", args=[self.idea.pk])
+
+    def test_valid_post_updates_the_idea_and_keeps_its_owner(self):
+        response = self.client.post(
+            self.url,
+            {
+                "title": "New title",
+                "status": Idea.Status.RED_GIANT,
+                "visibility": Idea.Visibility.PRIVATE,
+            },
+            follow=True,
+        )
+
+        self.assertRedirects(
+            response, reverse("idea_detail", args=[self.idea.pk])
+        )
+        self.assertContains(response, "has been updated")
+        self.idea.refresh_from_db()
+        self.assertEqual(self.idea.title, "New title")
+        self.assertEqual(self.idea.status, Idea.Status.RED_GIANT)
+        self.assertEqual(self.idea.visibility, Idea.Visibility.PRIVATE)
+        self.assertEqual(self.idea.owner, self.owner)
+
+    def test_invalid_post_shows_error_and_changes_nothing(self):
+        response = self.client.post(
+            self.url,
+            {
+                "title": "",
+                "status": Idea.Status.STAR,
+                "visibility": Idea.Visibility.PUBLIC,
+            },
+        )
+
+        self.assertContains(response, "This field is required.")
+        self.idea.refresh_from_db()
+        self.assertEqual(self.idea.title, "Old title")
+        self.assertEqual(self.idea.status, Idea.Status.NEBULA)
+
+    def test_editing_an_unknown_idea_returns_404(self):
+        response = self.client.get(reverse("idea_edit", args=[0]))
+
+        self.assertEqual(response.status_code, 404)
+
+
 class IdeaCreateTests(TestCase):
     def test_home_button_changes_after_the_first_star(self):
         response = self.client.get(reverse("home"))
