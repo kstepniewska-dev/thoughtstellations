@@ -1,8 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from .forms import IdeaForm
+from .forms import IdeaConstellationForm, IdeaForm
 from .models import Idea
 
 
@@ -51,8 +52,8 @@ def idea_list(request):
     return render(request, "ideas/idea_list.html", {"ideas": ideas})
 
 
-def idea_detail(request, pk):
-    idea = get_object_or_404(
+def get_idea_with_relations(pk):
+    return get_object_or_404(
         Idea.objects.select_related("owner").prefetch_related(
             "constellations",
             "references",
@@ -61,4 +62,44 @@ def idea_detail(request, pk):
         ),
         pk=pk,
     )
-    return render(request, "ideas/idea_detail.html", {"idea": idea})
+
+
+def render_idea_detail(request, idea, constellation_form=None):
+    """Show an idea, keeping a submitted form so its errors are visible."""
+    return render(
+        request,
+        "ideas/idea_detail.html",
+        {
+            "idea": idea,
+            "constellation_form": constellation_form
+            or IdeaConstellationForm(idea=idea),
+        },
+    )
+
+
+def idea_detail(request, pk):
+    return render_idea_detail(request, get_idea_with_relations(pk))
+
+
+@require_POST
+def idea_constellation_add(request, pk):
+    idea = get_idea_with_relations(pk)
+    form = IdeaConstellationForm(request.POST, idea=idea)
+    if form.is_valid():
+        constellation = form.save()
+        messages.success(
+            request, f"Added to the “{constellation.name}” constellation."
+        )
+        return redirect("idea_detail", pk=idea.pk)
+    return render_idea_detail(request, idea, constellation_form=form)
+
+
+@require_POST
+def idea_constellation_remove(request, pk, constellation_pk):
+    idea = get_object_or_404(Idea, pk=pk)
+    constellation = get_object_or_404(idea.constellations, pk=constellation_pk)
+    idea.constellations.remove(constellation)
+    messages.success(
+        request, f"Removed from the “{constellation.name}” constellation."
+    )
+    return redirect("idea_detail", pk=idea.pk)

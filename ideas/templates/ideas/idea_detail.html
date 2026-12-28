@@ -14,15 +14,27 @@
     <div class="space-y-4">
         <p class="panel p-5 whitespace-pre-line">{{ idea.description|default:"No description yet." }}</p>
 
-        <section class="panel p-5">
+        <section id="constellations" class="panel p-5">
             <h2 class="mb-2 font-serif text-2xl">Constellations</h2>
-            <ul>
+            <ul class="space-y-1">
                 {% for constellation in idea.constellations.all %}
-                    <li>{{ constellation.name }}</li>
+                    <li class="flex items-center justify-between gap-4">
+                        <span>{{ constellation.name }}</span>
+                        <form method="post" action="{% url 'idea_constellation_remove' idea.pk constellation.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="cursor-pointer text-sm text-indigo-200 underline hover:text-white"
+                                    aria-label="Remove from {{ constellation.name }}">Remove</button>
+                        </form>
+                    </li>
                 {% empty %}
                     <li>No constellations yet.</li>
                 {% endfor %}
             </ul>
+            <form method="post" action="{% url 'idea_constellation_add' idea.pk %}#constellations" class="sky-form mt-5 space-y-3" novalidate>
+                {% csrf_token %}
+                {% include "ideas/form_fields.html" with form=constellation_form %}
+                <button type="submit" class="btn-star">Add to constellation</button>
+            </form>
         </section>
 
         <section class="panel p-5">

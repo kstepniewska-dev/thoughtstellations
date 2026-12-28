@@ -152,6 +152,86 @@ class IdeaEditTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+class IdeaConstellationTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.owner = user_model.objects.create_user(username="author")
+        self.idea = Idea.objects.create(owner=self.owner, title="Idea")
+        self.constellation = Constellation.objects.create(
+            owner=self.owner, name="Śnienie"
+        )
+        self.detail_url = reverse("idea_detail", args=[self.idea.pk])
+        self.add_url = reverse("idea_constellation_add", args=[self.idea.pk])
+
+    def add(self, existing="", new_name=""):
+        return self.client.post(
+            self.add_url,
+            {
+                "constellation-existing": existing,
+                "constellation-new_name": new_name,
+            },
+        )
+
+    def test_adds_an_existing_constellation(self):
+        response = self.add(existing=self.constellation.pk)
+
+        self.assertRedirects(response, self.detail_url)
+        self.assertQuerySetEqual(
+            self.idea.constellations.all(), [self.constellation]
+        )
+
+    def test_creates_a_new_constellation_for_the_idea_owner(self):
+        response = self.add(new_name="Fresh")
+
+        self.assertRedirects(response, self.detail_url)
+        constellation = self.idea.constellations.get()
+        self.assertEqual(constellation.name, "Fresh")
+        self.assertEqual(constellation.owner, self.owner)
+
+    def test_rejects_invalid_choices_without_saving(self):
+        other = get_user_model().objects.create_user(username="other")
+        foreign = Constellation.objects.create(owner=other, name="Foreign")
+        cases = {
+            "nothing chosen": ({}, "exactly one of the two"),
+            "both filled in": (
+                {"existing": self.constellation.pk, "new_name": "Fresh"},
+                "exactly one of the two",
+            ),
+            "name already used": (
+                {"new_name": "śnienie"},
+                "You already have a constellation with this name.",
+            ),
+            "someone else's": (
+                {"existing": foreign.pk},
+                "Select a valid choice.",
+            ),
+        }
+
+        for label, (data, error) in cases.items():
+            with self.subTest(label):
+                response = self.add(**data)
+
+                self.assertContains(response, error)
+                self.assertFalse(self.idea.constellations.exists())
+                self.assertEqual(Constellation.objects.count(), 2)
+
+    def test_remove_detaches_only_on_post_and_keeps_the_constellation(self):
+        self.idea.constellations.add(self.constellation)
+        url = reverse(
+            "idea_constellation_remove",
+            args=[self.idea.pk, self.constellation.pk],
+        )
+
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertTrue(self.idea.constellations.exists())
+
+        self.assertRedirects(self.client.post(url), self.detail_url)
+        self.assertFalse(self.idea.constellations.exists())
+        self.assertTrue(
+            Constellation.objects.filter(pk=self.constellation.pk).exists()
+        )
+
+
 class IdeaCreateTests(TestCase):
     def test_home_button_changes_after_the_first_star(self):
         response = self.client.get(reverse("home"))

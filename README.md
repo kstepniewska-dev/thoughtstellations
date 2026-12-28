@@ -84,6 +84,10 @@ python manage.py createsuperuser
 | Idea details | `/ideas/<id>/` |
 | Edit an idea | `/ideas/<id>/edit/` |
 
+On an idea's details page you can add it to an existing constellation, create a
+new one by name, or remove the idea from a constellation (the constellation
+itself is kept).
+
 Until login is implemented, ideas created in the form belong to the local `demo`
 user and every idea is visible to every visitor, including ones marked private.
 The optional `python manage.py seed` command creates sample ideas,
