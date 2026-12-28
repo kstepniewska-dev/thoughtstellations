@@ -82,6 +82,7 @@ python manage.py createsuperuser
 | List of ideas ("My stars") | `/ideas/` |
 | New idea form | `/ideas/new/` |
 | Idea details | `/ideas/<id>/` |
+| Edit an idea | `/ideas/<id>/edit/` |
 
 Until login is implemented, ideas created in the form belong to the local `demo`
 user and every idea is visible to every visitor, including ones marked private.
