@@ -9,6 +9,23 @@ class IdeaForm(forms.ModelForm):
         fields = ["title", "description", "status", "visibility"]
 
 
+class IdeaSearchForm(forms.Form):
+    """Narrow down the idea list; every field is optional."""
+
+    q = forms.CharField(
+        max_length=200, required=False, label="Search titles and descriptions"
+    )
+    status = forms.ChoiceField(
+        choices=[("", "All statuses"), *Idea.Status.choices],
+        required=False,
+    )
+    constellation = forms.ModelChoiceField(
+        queryset=Constellation.objects.order_by("name"),
+        required=False,
+        empty_label="All constellations",
+    )
+
+
 class IdeaConstellationForm(forms.Form):
     """Add an idea to an existing constellation or to a new one."""
 
